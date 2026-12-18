@@ -1,0 +1,29 @@
+services:
+   postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "rag"]
+      interval: 5s
+      
+
+   api:
+    build: 
+    environment:
+      DATABASE_URL: postgresql://rag:rag@postgres:5432/rag
+    volumes: ["./app:/code/app"]
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}    
+
+volumes:
+   postgres_data:
+        
+
+
+
